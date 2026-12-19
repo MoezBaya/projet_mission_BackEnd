@@ -1,25 +1,17 @@
 package com.example.projet_mission.chauffeur.infrastructure.web;
 
-import com.example.projet_mission.chauffeur.application.ChauffeurService;
-import com.example.projet_mission.chauffeur.infrastructure.web.dto.ChauffeurCreateRequest;
-import com.example.projet_mission.chauffeur.infrastructure.web.dto.ChauffeurResponse;
-import com.example.projet_mission.chauffeur.infrastructure.web.dto.ChauffeurUpdateRequest;
-import com.example.projet_mission.chauffeur.infrastructure.web.dto.DisponibiliteRequest;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import com.example.projet_mission.chauffeur.application.ChauffeurService;
+import com.example.projet_mission.chauffeur.application.command.ChauffeurCommand;
+import com.example.projet_mission.chauffeur.application.dto.ChauffeurDto;
+import com.example.projet_mission.chauffeur.infrastructure.web.dto.ChauffeurResponse;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/v1/api/chauffeurs")
@@ -32,41 +24,49 @@ public class ChauffeurController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('DIRECTEUR','DIRECTEUR_LOGISTIQUE','CHEF_DE_PARC')")
-    public List<ChauffeurResponse> lister() {
-        return service.lister().stream().map(ChauffeurResponse::from).toList();
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE', 'CHEF_DE_PARC')")
+    public Page<ChauffeurResponse> lister(Pageable pageable) {
+        return service.lister(pageable).map(ChauffeurResponse::from);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DIRECTEUR','DIRECTEUR_LOGISTIQUE','CHEF_DE_PARC')")
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE', 'CHEF_DE_PARC')")
     public ChauffeurResponse trouver(@PathVariable Long id) {
         return ChauffeurResponse.from(service.trouver(id));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('DIRECTEUR')")
-    public ChauffeurResponse creer(@Valid @RequestBody ChauffeurCreateRequest request) {
-        return ChauffeurResponse.from(service.creer(request.toCommand()));
+    @PreAuthorize("hasRole('DIRECTEUR')")
+    public ResponseEntity<ChauffeurResponse> creer(
+            @Valid @RequestBody ChauffeurCommand cmd) {
+        ChauffeurDto dto = service.creer(cmd);
+        return ResponseEntity.status(201).body(ChauffeurResponse.from(dto));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DIRECTEUR')")
-    public ChauffeurResponse modifier(@PathVariable Long id, @Valid @RequestBody ChauffeurUpdateRequest request) {
-        return ChauffeurResponse.from(service.modifier(id, request.toCommand()));
+    @PreAuthorize("hasRole('DIRECTEUR')")
+    public ChauffeurResponse modifier(
+            @PathVariable Long id,
+            @Valid @RequestBody ChauffeurCommand cmd) {
+        return ChauffeurResponse.from(service.modifier(id, cmd));
     }
 
-    @PatchMapping("/{id}/disponibilite")
-    @PreAuthorize("hasAnyRole('DIRECTEUR','DIRECTEUR_LOGISTIQUE')")
-    public ChauffeurResponse changerDisponibilite(@PathVariable Long id,
-                                                  @Valid @RequestBody DisponibiliteRequest request) {
-        return ChauffeurResponse.from(service.changerDisponibilite(id, request.disponible()));
+    @PatchMapping("/{id}/disponible")
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE')")
+    public ChauffeurResponse marquerDisponible(@PathVariable Long id) {
+        return ChauffeurResponse.from(service.marquerDisponible(id));
+    }
+
+    @PatchMapping("/{id}/indisponible")
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE')")
+    public ChauffeurResponse marquerIndisponible(@PathVariable Long id) {
+        return ChauffeurResponse.from(service.marquerIndisponible(id));
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAnyRole('DIRECTEUR','DIRECTEUR_LOGISTIQUE')")
-    public void supprimer(@PathVariable Long id) {
+    @PreAuthorize("hasRole('DIRECTEUR')")
+    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
         service.supprimer(id);
+        return ResponseEntity.noContent().build();
     }
 }

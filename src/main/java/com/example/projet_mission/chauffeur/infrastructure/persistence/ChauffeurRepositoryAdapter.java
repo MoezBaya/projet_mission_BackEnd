@@ -1,48 +1,49 @@
 package com.example.projet_mission.chauffeur.infrastructure.persistence;
 
-import com.example.projet_mission.chauffeur.domain.model.Chauffeur;
-import com.example.projet_mission.chauffeur.domain.port.ChauffeurRepository;
-import org.springframework.stereotype.Repository;
-
-import java.util.List;
 import java.util.Optional;
 
-@Repository
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Component;
+
+import com.example.projet_mission.chauffeur.domain.model.Chauffeur;
+import com.example.projet_mission.chauffeur.domain.port.ChauffeurRepository;
+
+@Component
 public class ChauffeurRepositoryAdapter implements ChauffeurRepository {
 
-    /** Valeur jamais attribuée par IDENTITY : sert de « aucun id exclu ». */
-    private static final long AUCUN_ID = -1L;
-
-    private final ChauffeurJpaRepository jpaRepository;
+    private final ChauffeurJpaRepository jpa;
     private final ChauffeurMapper mapper;
 
-    public ChauffeurRepositoryAdapter(ChauffeurJpaRepository jpaRepository, ChauffeurMapper mapper) {
-        this.jpaRepository = jpaRepository;
+    public ChauffeurRepositoryAdapter(ChauffeurJpaRepository jpa, ChauffeurMapper mapper) {
+        this.jpa = jpa;
         this.mapper = mapper;
     }
 
     @Override
     public Chauffeur save(Chauffeur chauffeur) {
-        return mapper.toDomain(jpaRepository.save(mapper.toEntity(chauffeur)));
+        ChauffeurJpaEntity entity = mapper.toEntity(chauffeur);
+        ChauffeurJpaEntity saved = jpa.save(entity);
+        return mapper.toDomain(saved);
     }
 
     @Override
     public Optional<Chauffeur> findById(Long id) {
-        return jpaRepository.findById(id).map(mapper::toDomain);
+        return jpa.findById(id).map(mapper::toDomain);
     }
 
     @Override
-    public List<Chauffeur> findAll() {
-        return jpaRepository.findAll().stream().map(mapper::toDomain).toList();
+    public Page<Chauffeur> findAll(Pageable pageable) {
+        return jpa.findAll(pageable).map(mapper::toDomain);
     }
 
     @Override
     public void deleteById(Long id) {
-        jpaRepository.deleteById(id);
+        jpa.deleteById(id);
     }
 
     @Override
-    public boolean existsByNumeroPermis(String numeroPermis, Long idExclu) {
-        return jpaRepository.existsByNumeroPermisAndIdNot(numeroPermis, idExclu == null ? AUCUN_ID : idExclu);
+    public boolean existsByUtilisateurId(Long utilisateurId, Long idExclu) {
+        return jpa.existsByUtilisateurId(utilisateurId, idExclu);
     }
 }

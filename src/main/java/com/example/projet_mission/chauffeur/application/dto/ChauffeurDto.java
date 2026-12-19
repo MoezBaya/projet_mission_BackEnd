@@ -4,33 +4,36 @@ import java.time.LocalDate;
 
 import com.example.projet_mission.chauffeur.domain.model.Chauffeur;
 
-/**
- * DTO de sortie du service.
- * Contient les champs calculés (permisValide, permisExpireBientot).
- */
 public record ChauffeurDto(
         Long id,
+        Long utilisateurId,
         String nom,
         String prenom,
-        String cin,
         String email,
         String telephone,
         String numeroPermis,
+        String categoriePermis,
         LocalDate dateExpirationPermis,
+        boolean disponible,
         boolean permisValide,
-        boolean permisExpireBientot
+        boolean permisExpireBientot,
+        long joursRestantsPermis
 ) {
-    public static ChauffeurDto from(Chauffeur c) {
+    public static ChauffeurDto from(Chauffeur c, String nom, String prenom,
+                                    String email, String telephone) {
         return new ChauffeurDto(
                 c.getId(),
-                c.getNom(),
-                c.getPrenom(),
-                c.getCin(),
-                c.getEmail(),
-                c.getTelephone(),
+                c.getUtilisateurId(),
+                nom,
+                prenom,
+                email,
+                telephone,
                 c.getNumeroPermis(),
+                c.getCategoriePermis(),
                 c.getDateExpirationPermis(),
-                c.estPermisValide(),
-                c.permisExpireBientot(30));
+                c.isDisponible(),
+                c.permisValide(),
+                c.permisExpireBientot(30),
+                c.joursRestantsPermis());
     }
 }

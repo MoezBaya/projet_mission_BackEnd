@@ -1,9 +1,11 @@
 package com.example.projet_mission.chauffeur.domain.port;
 
-import com.example.projet_mission.chauffeur.domain.model.Chauffeur;
-
-import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import com.example.projet_mission.chauffeur.domain.model.Chauffeur;
 
 public interface ChauffeurRepository {
 
@@ -11,10 +13,9 @@ public interface ChauffeurRepository {
 
     Optional<Chauffeur> findById(Long id);
 
-    List<Chauffeur> findAll();
+    Page<Chauffeur> findAll(Pageable pageable);
 
     void deleteById(Long id);
 
-    /** {@code idExclu} peut être null (création) ou l'id du chauffeur modifié. */
-    boolean existsByNumeroPermis(String numeroPermis, Long idExclu);
+    boolean existsByUtilisateurId(Long utilisateurId, Long idExclu);
 }
