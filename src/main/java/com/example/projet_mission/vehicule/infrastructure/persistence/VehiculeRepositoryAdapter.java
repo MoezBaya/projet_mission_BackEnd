@@ -1,48 +1,48 @@
 package com.example.projet_mission.vehicule.infrastructure.persistence;
 
-import com.example.projet_mission.vehicule.domain.model.Vehicule;
-import com.example.projet_mission.vehicule.domain.port.VehiculeRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
 
-@Repository
+import org.springframework.stereotype.Component;
+
+import com.example.projet_mission.vehicule.domain.model.Vehicule;
+import com.example.projet_mission.vehicule.domain.port.VehiculeRepository;
+
+@Component
 public class VehiculeRepositoryAdapter implements VehiculeRepository {
 
-    /** Valeur jamais attribuée par IDENTITY : sert de « aucun id exclu ». */
-    private static final long AUCUN_ID = -1L;
-
-    private final VehiculeJpaRepository jpaRepository;
+    private final VehiculeJpaRepository jpa;
     private final VehiculeMapper mapper;
 
-    public VehiculeRepositoryAdapter(VehiculeJpaRepository jpaRepository, VehiculeMapper mapper) {
-        this.jpaRepository = jpaRepository;
+    public VehiculeRepositoryAdapter(VehiculeJpaRepository jpa, VehiculeMapper mapper) {
+        this.jpa = jpa;
         this.mapper = mapper;
     }
 
     @Override
     public Vehicule save(Vehicule vehicule) {
-        return mapper.toDomain(jpaRepository.save(mapper.toEntity(vehicule)));
+        VehiculeJpaEntity entity = mapper.toEntity(vehicule);
+        VehiculeJpaEntity saved = jpa.save(entity);
+        return mapper.toDomain(saved);
     }
 
     @Override
     public Optional<Vehicule> findById(Long id) {
-        return jpaRepository.findById(id).map(mapper::toDomain);
+        return jpa.findById(id).map(mapper::toDomain);
     }
 
     @Override
     public List<Vehicule> findAll() {
-        return jpaRepository.findAll().stream().map(mapper::toDomain).toList();
+        return jpa.findAll().stream().map(mapper::toDomain).toList();
     }
 
     @Override
     public void deleteById(Long id) {
-        jpaRepository.deleteById(id);
+        jpa.deleteById(id);
     }
 
     @Override
     public boolean existsByImmatriculation(String immatriculation, Long idExclu) {
-        return jpaRepository.existsByImmatriculationAndIdNot(immatriculation, idExclu == null ? AUCUN_ID : idExclu);
+        return jpa.existsByImmatriculation(immatriculation, idExclu);
     }
 }

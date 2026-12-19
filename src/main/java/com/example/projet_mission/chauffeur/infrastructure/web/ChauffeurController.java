@@ -45,13 +45,13 @@ public class ChauffeurController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('DIRECTEUR','DIRECTEUR_LOGISTIQUE')")
+    @PreAuthorize("hasAnyRole('DIRECTEUR')")
     public ChauffeurResponse creer(@Valid @RequestBody ChauffeurCreateRequest request) {
         return ChauffeurResponse.from(service.creer(request.toCommand()));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DIRECTEUR','DIRECTEUR_LOGISTIQUE')")
+    @PreAuthorize("hasAnyRole('DIRECTEUR')")
     public ChauffeurResponse modifier(@PathVariable Long id, @Valid @RequestBody ChauffeurUpdateRequest request) {
         return ChauffeurResponse.from(service.modifier(id, request.toCommand()));
     }
