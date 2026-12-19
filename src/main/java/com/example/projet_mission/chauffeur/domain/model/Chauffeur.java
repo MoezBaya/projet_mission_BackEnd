@@ -5,10 +5,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
-/**
- * Profil professionnel d'un chauffeur. L'identité (nom, email, mot de passe...) vit dans le compte
- * {@code Utilisateur} du module identity, référencé uniquement par {@code utilisateurId}.
- */
+
 @Getter
 @Setter
 public class Chauffeur {

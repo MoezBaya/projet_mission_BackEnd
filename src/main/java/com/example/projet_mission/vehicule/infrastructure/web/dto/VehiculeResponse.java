@@ -1,12 +1,24 @@
 package com.example.projet_mission.vehicule.infrastructure.web.dto;
 
-import com.example.projet_mission.vehicule.domain.model.Vehicule;
+import com.example.projet_mission.vehicule.application.dto.VehiculeDto;
 
-public record VehiculeResponse(Long id, String immatriculation, String marque, String modele,
-                               int capacite, long kilometrage, String statut) {
-
-    public static VehiculeResponse from(Vehicule v) {
-        return new VehiculeResponse(v.getId(), v.getImmatriculation(), v.getMarque(), v.getModele(),
-                v.getCapacite(), v.getKilometrage(), v.getStatut().name());
+public record VehiculeResponse(
+        Long id,
+        String immatriculation,
+        String marque,
+        String modele,
+        int capacite,
+        long kilometrage,
+        String statut
+) {
+    public static VehiculeResponse from(VehiculeDto v) {
+        return new VehiculeResponse(
+                v.id(),
+                v.immatriculation(),
+                v.marque(),
+                v.modele(),
+                v.capacite(),
+                v.kilometrage(),
+                v.statut().name());
     }
 }
