@@ -14,7 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class DocumentEntity {
+public class DocumentJpaEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

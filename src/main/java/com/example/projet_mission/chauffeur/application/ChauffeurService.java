@@ -1,7 +1,5 @@
 package com.example.projet_mission.chauffeur.application;
 
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -42,7 +40,7 @@ public class ChauffeurService {
                 cmd.utilisateurId(),
                 cmd.numeroPermis(),
                 cmd.categoriePermis(),
-                cmd.datePermis());
+                cmd.dateExpirationPermis());
 
         return toDto(repository.save(chauffeur));
     }
@@ -54,7 +52,7 @@ public class ChauffeurService {
         chauffeur.modifierPermis(
                 cmd.numeroPermis(),
                 cmd.categoriePermis(),
-                cmd.datePermis());
+                cmd.dateExpirationPermis());
 
         return toDto(repository.save(chauffeur));
     }

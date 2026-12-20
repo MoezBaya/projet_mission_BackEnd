@@ -3,6 +3,7 @@ package com.example.projet_mission.vehicule.domain.model;
 import java.time.LocalDate;
 import java.util.Objects;
 
+import com.example.projet_mission.vehicule.application.command.DocumentCommand;
 import lombok.Getter;
 
 @Getter
@@ -28,6 +29,12 @@ public class Document {
         this.dateEmission = validerDateEmission(dateEmission);
         this.dateExpiration = calculerEtValiderExpiration(dateExpiration, type, dateEmission);
         this.fichier = normaliserFichier(fichier);
+    }
+
+    public static Document creer(DocumentCommand cmd) {
+        return new Document(
+                cmd.type(), cmd.numero(), cmd.dateEmission(),
+                cmd.dateExpiration(), cmd.fichier());
     }
 
     public boolean estExpire(LocalDate date) {

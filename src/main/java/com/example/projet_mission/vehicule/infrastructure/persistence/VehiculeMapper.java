@@ -26,7 +26,7 @@ class VehiculeMapper {
         e.setKilometrage(v.getKilometrage());
         e.setStatut(v.getStatut());
 
-        List<DocumentEntity> docs = v.getDocuments().stream()
+        List<DocumentJpaEntity> docs = v.getDocuments().stream()
                 .map(d -> toDocumentEntity(d, e))
                 .toList();
         e.setDocuments(docs);
@@ -34,8 +34,8 @@ class VehiculeMapper {
         return e;
     }
 
-    private DocumentEntity toDocumentEntity(Document d, VehiculeJpaEntity parent) {
-        DocumentEntity de = new DocumentEntity();
+    private DocumentJpaEntity toDocumentEntity(Document d, VehiculeJpaEntity parent) {
+        DocumentJpaEntity de = new DocumentJpaEntity();
         de.setId(d.getId());
         de.setType(d.getType());
         de.setNumero(d.getNumero());
@@ -67,7 +67,7 @@ class VehiculeMapper {
         return v;
     }
 
-    private Document toDocumentDomain(DocumentEntity de) {
+    private Document toDocumentDomain(DocumentJpaEntity de) {
         return new Document(
                 de.getId(),
                 de.getType(),

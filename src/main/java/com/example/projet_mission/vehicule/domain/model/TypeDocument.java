@@ -1,5 +1,8 @@
 package com.example.projet_mission.vehicule.domain.model;
 
+import lombok.Getter;
+
+@Getter
 public enum TypeDocument {
 
     VIGNETTE("Vignette", 12, true),
@@ -17,18 +20,6 @@ public enum TypeDocument {
         this.libelle = libelle;
         this.dureeValiditeMois = dureeValiditeMois;
         this.obligatoire = obligatoire;
-    }
-
-    public String getLibelle() {
-        return libelle;
-    }
-
-    public int getDureeValiditeMois() {
-        return dureeValiditeMois;
-    }
-
-    public boolean isObligatoire() {
-        return obligatoire;
     }
 
     public boolean aExpiration() {

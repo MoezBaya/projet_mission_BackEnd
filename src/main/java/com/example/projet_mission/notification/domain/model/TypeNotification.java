@@ -1,0 +1,14 @@
+package com.example.projet_mission.notification.domain.model;
+
+public enum TypeNotification {
+    PERMIS_EXPIRE,
+    PERMIS_EXPIRE_BIENTOT,
+    DOCUMENT_VEHICULE_EXPIRE,
+    DOCUMENT_VEHICULE_EXPIRE_BIENTOT,
+    VEHICULE_EN_MAINTENANCE,
+    VEHICULE_HORS_SERVICE,
+    MISSION_ASSIGNEE,
+    MISSION_TERMINEE,
+    ENTRETIEN_A_PREVOIR,
+    ACCIDENT_DECLARE
+}

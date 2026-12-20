@@ -3,6 +3,8 @@ package com.example.projet_mission.vehicule.infrastructure.persistence;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.example.projet_mission.vehicule.domain.model.MarqueVehicule;
+import com.example.projet_mission.vehicule.domain.model.ModeleVehicule;
 import com.example.projet_mission.vehicule.domain.model.StatutVehicule;
 
 import jakarta.persistence.*;
@@ -26,11 +28,13 @@ public class VehiculeJpaEntity {
     @Column(nullable = false, unique = true, length = 20)
     private String immatriculation;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
-    private String marque;
+    private MarqueVehicule marque;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
-    private String modele;
+    private ModeleVehicule modele;
 
     @Column(nullable = false)
     private int capacite;
@@ -53,5 +57,5 @@ public class VehiculeJpaEntity {
             orphanRemoval = true,
             fetch = FetchType.LAZY
     )
-    private List<DocumentEntity> documents = new ArrayList<>();
+    private List<DocumentJpaEntity> documents = new ArrayList<>();
 }

@@ -40,6 +40,20 @@
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
+		<!-- JAI Image I/O — support TIFF, etc. -->
+		<dependency>
+			<groupId>com.github.jai-imageio</groupId>
+			<artifactId>jai-imageio-core</artifactId>
+			<version>1.4.0</version>
+		</dependency>
+
+		<!-- JAI Image I/O JPEG2000 — support JPEG2000 -->
+		<dependency>
+			<groupId>com.github.jai-imageio</groupId>
+			<artifactId>jai-imageio-jpeg2000</artifactId>
+			<version>1.4.0</version>
+		</dependency>
+
 		<!-- Base de donnees : secret hors du depot -->
 		<dependency>
 			<groupId>org.mariadb.jdbc</groupId>

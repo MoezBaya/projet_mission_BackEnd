@@ -27,7 +27,7 @@ public class ChauffeurJpaEntity {
     @Column(name = "categorie_permis", nullable = false, length = 10)
     private String categoriePermis;
 
-    @Column(name = "date_permis", nullable = false)
+    @Column(name = "date_expiration_permis", nullable = false)
     private LocalDate dateExpirationPermis;
 
     @Column(nullable = false)

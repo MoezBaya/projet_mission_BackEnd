@@ -13,11 +13,11 @@ Chaque mesure correspond a un constat de la revue d'architecture du 10 decembre 
 | **D5** Pas d'anti-brute-force | Verrouillage par compte (5 echecs / 15 min) et par IP (20 echecs / 1 h) | `BruteForceService`, `TentativeConnexion*` |
 | **D6** Oracle de temporisation | Hash factice : un email inexistant est verifie avec le meme cout qu'un email valide | `PasswordHasher.hashFactice()`, `SpringPasswordHasher`, `AuthService.login` |
 | **D7** MySQL root sans mot de passe | `DB_USERNAME` / `DB_PASSWORD` en variables d'environnement | `application.properties` |
-| **D8** Aucune cle etrangere | Contraintes FK dans la migration Flyway | `db/migration/V1__init.sql` |
+| **D8** Aucune cle etrangere | Contraintes FK dans la migration Flyway | `db/migration/V1__create_utilisateur.sql` |
 | **D9** Hash dans le modele de domaine | Le hash vit dans `IdentifiantsCompte`, le profil `Utilisateur` ne le contient pas | `Utilisateur`, `IdentifiantsCompte` |
 | **D10** IP falsifiable via `X-Forwarded-For` | L'en-tete n'est plus jamais lu par l'application ; l'IP vient de la connexion, reecrite par Tomcat uniquement pour un proxy declare | `AdresseIpClient`, `application.properties` |
 | **D11** Le verrouillage revelait l'existence d'un compte | Un compte verrouille repond comme un mauvais mot de passe (401, meme message, meme cout) | `AuthService.login` |
-| **D12** Migration d'une base existante | Flyway initialise a la version 0 ; V1 idempotent ; V2 renomme la colonne, convertit les enums, ajoute la cle etrangere | `V1__init.sql`, `V2__alignement_base_existante.sql` |
+| **D12** Migration d'une base existante | Flyway initialise a la version 0 ; V1 idempotent ; V2 renomme la colonne, convertit les enums, ajoute la cle etrangere | `V1__create_utilisateur.sql`, `V2__create_vehicule.sql` |
 | **D13** Courses sur les compteurs et la rotation | Verrou d'ecriture sur les lignes, rejeu apres creation concurrente | `BruteForceService`, `*JpaRepository` |
 | **D14** Tables de securite jamais purgees | Purge planifiee quotidienne | `PurgeSecuritePlanifiee` |
 

@@ -36,6 +36,7 @@ public class VehiculeRepositoryAdapter implements VehiculeRepository {
         return jpa.findAll().stream().map(mapper::toDomain).toList();
     }
 
+
     @Override
     public void deleteById(Long id) {
         jpa.deleteById(id);

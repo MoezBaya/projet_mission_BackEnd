@@ -1,5 +1,6 @@
 package com.example.projet_mission.chauffeur.infrastructure.persistence;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -46,4 +47,5 @@ public class ChauffeurRepositoryAdapter implements ChauffeurRepository {
     public boolean existsByUtilisateurId(Long utilisateurId, Long idExclu) {
         return jpa.existsByUtilisateurId(utilisateurId, idExclu);
     }
+
 }
