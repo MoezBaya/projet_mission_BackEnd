@@ -1,5 +1,8 @@
 package com.example.projet_mission.vehicule.domain.model;
 
+import lombok.Getter;
+
+@Getter
 public enum TypeAccident {
     COLLISION("Collision"),
     VOL("Vol"),
@@ -13,5 +16,4 @@ public enum TypeAccident {
         this.libelle = libelle;
     }
 
-    public String getLibelle() { return libelle; }
 }

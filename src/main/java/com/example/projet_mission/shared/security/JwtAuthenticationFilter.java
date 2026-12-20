@@ -18,15 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * Authentifie la requete a partir de l'en-tete Authorization: Bearer &lt;jwt&gt;.
- *
- * Volontairement non annote @Component : il est instancie dans SecurityConfig
- * pour ne pas etre enregistre une seconde fois comme filtre servlet global.
- *
- * Le jeton n'est jamais journalise. Un compte verrouille ou desactive n'est pas
- * authentifie, meme si son jeton est encore valide.
- */
+
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);

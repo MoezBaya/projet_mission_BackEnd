@@ -1,5 +1,6 @@
 package com.example.projet_mission.chauffeur.domain.port;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -18,4 +19,5 @@ public interface ChauffeurRepository {
     void deleteById(Long id);
 
     boolean existsByUtilisateurId(Long utilisateurId, Long idExclu);
+
 }

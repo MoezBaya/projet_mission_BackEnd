@@ -18,5 +18,5 @@ public record ChauffeurCommand(
         String categoriePermis,
 
         @NotNull(message = "La date du permis est obligatoire")
-        LocalDate datePermis
+        LocalDate dateExpirationPermis
 ) {}

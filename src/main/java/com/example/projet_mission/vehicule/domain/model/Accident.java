@@ -13,14 +13,14 @@ public class Accident {
 
     private final Long id;
     private final Long vehiculeId;
-    private TypeAccident type;
-    private String description;
-    private LocalDate dateAccident;
-    private String lieu;
-    private String constat;
-    private boolean responsable;
-    private String numeroDossier;
-    private String rapport;
+    private final TypeAccident type;
+    private final String description;
+    private final LocalDate dateAccident;
+    private final String lieu;
+    private final String constat;
+    private final boolean responsable;
+    private final String numeroDossier;
+    private final String rapport;
 
     // -------------------------------------------------------------------------
     // Constructeurs

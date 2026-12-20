@@ -15,8 +15,8 @@ public record VehiculeResponse(
         return new VehiculeResponse(
                 v.id(),
                 v.immatriculation(),
-                v.marque(),
-                v.modele(),
+                v.marque().name(),
+                v.modele().name(),
                 v.capacite(),
                 v.kilometrage(),
                 v.statut().name());

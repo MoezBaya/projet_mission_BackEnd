@@ -2,14 +2,16 @@ package com.example.projet_mission.vehicule.application.dto;
 
 import java.util.List;
 
+import com.example.projet_mission.vehicule.domain.model.MarqueVehicule;
+import com.example.projet_mission.vehicule.domain.model.ModeleVehicule;
 import com.example.projet_mission.vehicule.domain.model.StatutVehicule;
 import com.example.projet_mission.vehicule.domain.model.Vehicule;
 
 public record VehiculeDto(
         Long id,
         String immatriculation,
-        String marque,
-        String modele,
+        MarqueVehicule marque,
+        ModeleVehicule modele,
         int capacite,
         long kilometrage,
         StatutVehicule statut,
