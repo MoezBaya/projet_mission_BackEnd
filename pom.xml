@@ -47,6 +47,12 @@
 			<version>1.4.0</version>
 		</dependency>
 
+		<dependency>
+			<groupId>net.sourceforge.tess4j</groupId>
+			<artifactId>tess4j</artifactId>
+			<version>5.10.0</version>
+		</dependency>
+
 		<!-- JAI Image I/O JPEG2000 — support JPEG2000 -->
 		<dependency>
 			<groupId>com.github.jai-imageio</groupId>
