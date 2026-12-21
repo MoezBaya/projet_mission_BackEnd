@@ -12,5 +12,7 @@ public interface NotificationJpaRepository extends JpaRepository<NotificationJpa
 
     long countByDestinataireIdAndLueFalse(Long destinataireId);
 
+    boolean existsByDestinataireIdAndCleDedup(Long destinataireId, String cleDedup);
+
     List<NotificationJpaEntity> findByDestinataireIdAndLueFalse(Long destinataireId);
 }

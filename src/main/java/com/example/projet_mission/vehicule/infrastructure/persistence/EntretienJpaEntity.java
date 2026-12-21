@@ -1,5 +1,6 @@
 package com.example.projet_mission.vehicule.infrastructure.persistence;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import com.example.projet_mission.vehicule.domain.model.TypeEntretien;
@@ -38,6 +39,12 @@ public class EntretienJpaEntity {
 
     @Column(length = 500)
     private String facture;
+
+    @Column(precision = 12, scale = 3)
+    private BigDecimal montant;
+
+    @Column(name = "numero_facture", length = 50)
+    private String numeroFacture;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "vehicule_id", nullable = false)

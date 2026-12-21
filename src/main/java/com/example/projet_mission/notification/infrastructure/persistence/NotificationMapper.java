@@ -13,9 +13,13 @@ class NotificationMapper {
         e.setDestinataireId(n.getDestinataireId());
         e.setType(n.getType());
         e.setMessage(n.getMessage());
+        e.setGravite(n.getGravite());
         e.setLue(n.isLue());
         e.setDateCreation(n.getDateCreation());
         e.setDateLecture(n.getDateLecture());
+        e.setReferenceType(n.getReferenceType());
+        e.setReferenceId(n.getReferenceId());
+        e.setCleDedup(n.getCleDedup());
         return e;
     }
 
@@ -25,8 +29,12 @@ class NotificationMapper {
                 e.getDestinataireId(),
                 e.getType(),
                 e.getMessage(),
+                e.getGravite(),
                 e.isLue(),
                 e.getDateCreation(),
-                e.getDateLecture());
+                e.getDateLecture(),
+                e.getReferenceType(),
+                e.getReferenceId(),
+                e.getCleDedup());
     }
 }

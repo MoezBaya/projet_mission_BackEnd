@@ -3,6 +3,7 @@ package com.example.projet_mission.vehicule.application.dto;
 import java.time.LocalDate;
 
 import com.example.projet_mission.vehicule.domain.model.Document;
+import com.example.projet_mission.vehicule.domain.model.NiveauAlerte;
 import com.example.projet_mission.vehicule.domain.model.TypeDocument;
 
 public record DocumentDto(
@@ -13,8 +14,11 @@ public record DocumentDto(
         LocalDate dateEmission,
         LocalDate dateExpiration,
         String fichier,
+        String organisme,
         boolean expire,
-        boolean expireBientot
+        boolean expireBientot,
+        Long joursRestants,
+        NiveauAlerte niveauAlerte
 ) {
     public static DocumentDto from(Document d) {
         return new DocumentDto(
@@ -25,7 +29,10 @@ public record DocumentDto(
                 d.getDateEmission(),
                 d.getDateExpiration(),
                 d.getFichier(),
+                d.getOrganisme(),
                 d.estExpire(),
-                d.expireBientot(30));
+                d.expireBientot(30),
+                d.joursRestants(),
+                d.niveauAlerte());
     }
 }

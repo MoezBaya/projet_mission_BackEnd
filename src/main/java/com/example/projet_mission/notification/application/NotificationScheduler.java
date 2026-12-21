@@ -1,105 +1,62 @@
 package com.example.projet_mission.notification.application;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Pageable;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import com.example.projet_mission.chauffeur.domain.model.Chauffeur;
-import com.example.projet_mission.chauffeur.domain.port.ChauffeurRepository;
-import com.example.projet_mission.notification.domain.model.TypeNotification;
-import com.example.projet_mission.notification.domain.port.NotificationRepository;
-import com.example.projet_mission.notification.domain.model.Notification;
-import com.example.projet_mission.vehicule.domain.model.Document;
-import com.example.projet_mission.vehicule.domain.model.Vehicule;
-import com.example.projet_mission.vehicule.domain.port.VehiculeRepository;
+import com.example.projet_mission.notification.application.dto.AlerteDto;
 
+/**
+ * Transforme les alertes d'échéance en notifications. La clé de déduplication
+ * de chaque alerte garantit qu'un palier (J-30, J-15, J-7, expiré) n'est notifié
+ * qu'une fois par destinataire, même si la vérification tourne tous les jours.
+ */
 @Component
 public class NotificationScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationScheduler.class);
 
-    private final NotificationRepository notificationRepository;
-    private final ChauffeurRepository chauffeurRepository;
-    private final VehiculeRepository vehiculeRepository;
+    private final AlerteService alerteService;
+    private final NotificationPublisher publisher;
+    private final boolean verifierAuDemarrage;
 
-    public NotificationScheduler(NotificationRepository notificationRepository,
-                                 ChauffeurRepository chauffeurRepository,
-                                 VehiculeRepository vehiculeRepository) {
-        this.notificationRepository = notificationRepository;
-        this.chauffeurRepository = chauffeurRepository;
-        this.vehiculeRepository = vehiculeRepository;
+    public NotificationScheduler(AlerteService alerteService,
+                                 NotificationPublisher publisher,
+                                 @Value("${app.notification.verifier-au-demarrage:true}") boolean verifierAuDemarrage) {
+        this.alerteService = alerteService;
+        this.publisher = publisher;
+        this.verifierAuDemarrage = verifierAuDemarrage;
     }
 
-
-    @Scheduled(cron = "0 0 2 * * *")
+    @Scheduled(cron = "${app.notification.expiration-cron:0 0 7 * * *}")
     public void verifierExpirations() {
-        LocalDate aujourdHui = LocalDate.now();
-
-        verifierPermisChauffeurs(aujourdHui);
-        verifierDocumentsVehicules(aujourdHui);
-    }
-
-    private void verifierPermisChauffeurs(LocalDate aujourdHui) {
-        List<Chauffeur> chauffeurs = chauffeurRepository.findAll(Pageable.unpaged()).getContent();
-        for (Chauffeur c : chauffeurs) {
-            if (c.permisValide() && c.permisExpireBientot(30)) {
-                creerNotification(
-                        c.getUtilisateurId(),
-                        TypeNotification.PERMIS_EXPIRE_BIENTOT,
-                        "Le permis " + c.getNumeroPermis()
-                                + " expire le " + c.getDateExpirationPermis());
-            } else if (!c.permisValide()) {
-                creerNotification(
-                        c.getUtilisateurId(),
-                        TypeNotification.PERMIS_EXPIRE,
-                        "Le permis " + c.getNumeroPermis() + " est expiré");
+        try {
+            int creees = 0;
+            for (AlerteDto a : alerteService.lister()) {
+                List<Long> chauffeur = a.utilisateurId() != null ? List.of(a.utilisateurId()) : List.of();
+                creees += publisher.notifierPersonnel(
+                        a.typeNotification(), a.gravite(), a.message(),
+                        a.vehiculeId() != null ? "VEHICULE" : "CHAUFFEUR",
+                        a.vehiculeId() != null ? a.vehiculeId() : a.chauffeurId(),
+                        a.cle(), null, chauffeur);
             }
+            log.info("Vérification des échéances terminée : {} notification(s) créée(s)", creees);
+        } catch (RuntimeException e) {
+            log.error("Vérification des échéances en échec", e);
         }
     }
 
-    private void verifierDocumentsVehicules(LocalDate aujourdHui) {
-        List<Vehicule> vehicules = vehiculeRepository.findAll();
-        for (Vehicule v : vehicules) {
-            for (Document d : v.getDocuments()) {
-                if (d.estExpire()) {
-                    creerNotification(
-                            null,
-                            TypeNotification.DOCUMENT_VEHICULE_EXPIRE,
-                            "Le document " + d.getType()
-                                    + " du véhicule " + v.getImmatriculation() + " est expiré");
-                } else if (d.expireBientot(30)) {
-                    creerNotification(
-                            null,
-                            TypeNotification.DOCUMENT_VEHICULE_EXPIRE_BIENTOT,
-                            "Le document " + d.getType()
-                                    + " du véhicule " + v.getImmatriculation()
-                                    + " expire le " + d.getDateExpiration());
-                }
-            }
+    /** Les alertes existent dès le démarrage, sans attendre la prochaine exécution planifiée. */
+    @EventListener(ApplicationReadyEvent.class)
+    public void verifierAuDemarrage() {
+        if (verifierAuDemarrage) {
+            verifierExpirations();
         }
-    }
-
-    private void creerNotification(Long destinataireId, TypeNotification type, String message) {
-        if (destinataireId == null) {
-            log.warn("Notification sans destinataire : {}", message);
-            return;
-        }
-        // Vérifier si une notification identique existe déjà (non lue)
-        List<Notification> existantes = notificationRepository
-                .findByDestinataireIdAndLueFalse(destinataireId);
-        boolean dejaPresente = existantes.stream()
-                .anyMatch(n -> n.getType() == type && n.getMessage().equals(message));
-        if (dejaPresente) {
-            log.debug("Notification déjà présente : {}", message);
-            return;
-        }
-
-        Notification notification = new Notification(destinataireId, type, message);
-        notificationRepository.save(notification);
     }
 }

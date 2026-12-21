@@ -18,6 +18,8 @@ public interface NotificationRepository {
 
     long countByDestinataireIdAndLueFalse(Long destinataireId);
 
+    boolean existsByDestinataireIdAndCleDedup(Long destinataireId, String cleDedup);
+
     List<Notification> findByDestinataireIdAndLueFalse(Long destinataireId);
 
     void deleteById(Long id);

@@ -1,5 +1,6 @@
 package com.example.projet_mission.vehicule.domain.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -21,6 +22,8 @@ public class Accident {
     private final boolean responsable;
     private final String numeroDossier;
     private final String rapport;
+    private final String assureur;
+    private final BigDecimal montantDommages;
 
     // -------------------------------------------------------------------------
     // Constructeurs
@@ -37,6 +40,15 @@ public class Accident {
                     String description, LocalDate dateAccident, String lieu,
                     String constat, boolean responsable,
                     String numeroDossier, String rapport) {
+        this(id, vehiculeId, type, description, dateAccident, lieu, constat,
+                responsable, numeroDossier, rapport, null, null);
+    }
+
+    public Accident(Long id, Long vehiculeId, TypeAccident type,
+                    String description, LocalDate dateAccident, String lieu,
+                    String constat, boolean responsable,
+                    String numeroDossier, String rapport,
+                    String assureur, BigDecimal montantDommages) {
         this.id = id;
         this.vehiculeId = Objects.requireNonNull(vehiculeId,
                 "L'identifiant du véhicule est obligatoire");
@@ -50,6 +62,10 @@ public class Accident {
         this.responsable = responsable;
         this.numeroDossier = validerChaineOptionnelle(numeroDossier);
         this.rapport = validerChaineOptionnelle(rapport);
+        this.assureur = validerChaineOptionnelle(assureur);
+        if (montantDommages != null && montantDommages.signum() < 0)
+            throw new IllegalArgumentException("Le montant des dommages ne peut pas être négatif");
+        this.montantDommages = montantDommages;
     }
 
     // -------------------------------------------------------------------------

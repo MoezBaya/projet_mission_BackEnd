@@ -46,6 +46,11 @@ public class NotificationRepositoryAdapter implements NotificationRepository {
     }
 
     @Override
+    public boolean existsByDestinataireIdAndCleDedup(Long destinataireId, String cleDedup) {
+        return jpa.existsByDestinataireIdAndCleDedup(destinataireId, cleDedup);
+    }
+
+    @Override
     public List<Notification> findByDestinataireIdAndLueFalse(Long destinataireId) {
         return jpa.findByDestinataireIdAndLueFalse(destinataireId)
                 .stream()

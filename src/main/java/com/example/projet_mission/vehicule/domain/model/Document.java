@@ -1,6 +1,7 @@
 package com.example.projet_mission.vehicule.domain.model;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
 import com.example.projet_mission.vehicule.application.command.DocumentCommand;
@@ -15,6 +16,7 @@ public class Document {
     private final LocalDate dateEmission;
     private final LocalDate dateExpiration;
     private final String fichier;
+    private final String organisme;
 
     public Document(TypeDocument type, String numero, LocalDate dateEmission,
                     LocalDate dateExpiration, String fichier) {
@@ -23,18 +25,24 @@ public class Document {
 
     public Document(Long id, TypeDocument type, String numero, LocalDate dateEmission,
                     LocalDate dateExpiration, String fichier) {
+        this(id, type, numero, dateEmission, dateExpiration, fichier, null);
+    }
+
+    public Document(Long id, TypeDocument type, String numero, LocalDate dateEmission,
+                    LocalDate dateExpiration, String fichier, String organisme) {
         this.id = id;
         this.type = Objects.requireNonNull(type, "Le type de document est obligatoire");
         this.numero = normaliserNumero(numero);
         this.dateEmission = validerDateEmission(dateEmission);
         this.dateExpiration = calculerEtValiderExpiration(dateExpiration, type, dateEmission);
         this.fichier = normaliserFichier(fichier);
+        this.organisme = normaliserNumero(organisme);
     }
 
     public static Document creer(DocumentCommand cmd) {
         return new Document(
-                cmd.type(), cmd.numero(), cmd.dateEmission(),
-                cmd.dateExpiration(), cmd.fichier());
+                null, cmd.type(), cmd.numero(), cmd.dateEmission(),
+                cmd.dateExpiration(), cmd.fichier(), cmd.organisme());
     }
 
     public boolean estExpire(LocalDate date) {
@@ -49,6 +57,16 @@ public class Document {
         if (dateExpiration == null) return false;
         LocalDate seuil = LocalDate.now().plusDays(jours);
         return !estExpire() && !dateExpiration.isAfter(seuil);
+    }
+
+    /** Nombre de jours avant l'expiration (négatif si expiré), null si pas d'expiration. */
+    public Long joursRestants() {
+        if (dateExpiration == null) return null;
+        return ChronoUnit.DAYS.between(LocalDate.now(), dateExpiration);
+    }
+
+    public NiveauAlerte niveauAlerte() {
+        return NiveauAlerte.depuis(dateExpiration, LocalDate.now());
     }
 
     private static String normaliserNumero(String numero) {

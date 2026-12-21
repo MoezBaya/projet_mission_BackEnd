@@ -18,7 +18,9 @@ public record VehiculeDto(
         boolean disponible,
         boolean enRegle,
         boolean utilisable,
-        List<DocumentDto> documents
+        List<DocumentDto> documents,
+        List<EntretienDto> entretiens,
+        List<AccidentDto> accidents
 ) {
     public static VehiculeDto from(Vehicule v) {
         return new VehiculeDto(
@@ -32,6 +34,8 @@ public record VehiculeDto(
                 v.estDisponible(),
                 v.estEnRegle(),
                 v.estUtilisable(),
-                v.getDocuments().stream().map(DocumentDto::from).toList());
+                v.getDocuments().stream().map(DocumentDto::from).toList(),
+                v.historiqueEntretiens().stream().map(EntretienDto::from).toList(),
+                v.historiqueAccidents().stream().map(AccidentDto::from).toList());
     }
 }

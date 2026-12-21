@@ -235,6 +235,15 @@ public class Vehicule {
         }
     }
 
+    /**
+     * Recharge un accident déjà enregistré (depuis la base) sans appliquer
+     * l'effet de bord de {@link #ajouterAccident(Accident)} sur le statut.
+     */
+    public void chargerAccident(Accident accident) {
+        Objects.requireNonNull(accident, "L'accident est obligatoire");
+        accidents.add(accident);
+    }
+
     public void supprimerAccident(Long accidentId) {
         accidents.removeIf(a -> Objects.equals(a.getId(), accidentId));
     }

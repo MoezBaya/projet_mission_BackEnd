@@ -12,8 +12,11 @@ public record DocumentResponse(
         LocalDate dateEmission,
         LocalDate dateExpiration,
         String fichier,
+        String organisme,
         boolean expire,
-        boolean expireBientot
+        boolean expireBientot,
+        Long joursRestants,
+        String niveauAlerte
 ) {
     public static DocumentResponse from(DocumentDto d) {
         return new DocumentResponse(
@@ -24,7 +27,10 @@ public record DocumentResponse(
                 d.dateEmission(),
                 d.dateExpiration(),
                 d.fichier(),
+                d.organisme(),
                 d.expire(),
-                d.expireBientot());
+                d.expireBientot(),
+                d.joursRestants(),
+                d.niveauAlerte().name());
     }
 }

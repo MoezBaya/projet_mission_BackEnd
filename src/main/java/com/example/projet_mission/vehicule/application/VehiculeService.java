@@ -2,12 +2,15 @@ package com.example.projet_mission.vehicule.application;
 
 import java.util.Locale;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.projet_mission.shared.domain.exception.BusinessException;
 import com.example.projet_mission.shared.domain.exception.ConflictException;
+import com.example.projet_mission.shared.domain.event.ActiviteEvenement;
+import com.example.projet_mission.shared.domain.event.Gravite;
 import com.example.projet_mission.vehicule.application.command.VehiculeCommand;
 import com.example.projet_mission.vehicule.application.dto.VehiculeDto;
 import com.example.projet_mission.vehicule.domain.model.StatutVehicule;
@@ -25,10 +28,13 @@ public class VehiculeService {
 
     private final VehiculeRepository repository;
     private final VehiculeFinder finder;
+    private final ApplicationEventPublisher evenements;
 
-    public VehiculeService(VehiculeRepository repository, VehiculeFinder finder) {
+    public VehiculeService(VehiculeRepository repository, VehiculeFinder finder,
+                           ApplicationEventPublisher evenements) {
         this.repository = repository;
         this.finder = finder;
+        this.evenements = evenements;
     }
 
     public VehiculeDto creer(VehiculeCommand cmd) {
@@ -42,7 +48,12 @@ public class VehiculeService {
                 cmd.capacite(),
                 cmd.kilometrage());
 
-        return saveAndMap(vehicule);
+        VehiculeDto dto = saveAndMap(vehicule);
+        evenements.publishEvent(new ActiviteEvenement(
+                "VEHICULE_CREE", Gravite.INFO,
+                "Nouveau véhicule ajouté au parc : " + dto.immatriculation(),
+                "VEHICULE", dto.id()));
+        return dto;
     }
 
     public VehiculeDto modifier(Long id, VehiculeCommand cmd) {
@@ -52,19 +63,42 @@ public class VehiculeService {
                 cmd.modele(),
                 cmd.capacite(),
                 cmd.kilometrage());
-        return saveAndMap(vehicule);
+        VehiculeDto dto = saveAndMap(vehicule);
+        evenements.publishEvent(new ActiviteEvenement(
+                "VEHICULE_MODIFIE", Gravite.INFO,
+                "Le véhicule " + dto.immatriculation() + " a été modifié",
+                "VEHICULE", id));
+        return dto;
     }
 
     public VehiculeDto changerStatut(Long id, StatutVehicule statut) {
         Vehicule vehicule = finder.charger(id);
+        StatutVehicule avant = vehicule.getStatut();
         vehicule.changerStatut(statut);
-        return saveAndMap(vehicule);
+        VehiculeDto dto = saveAndMap(vehicule);
+        if (avant != statut) {
+            Gravite gravite = statut == StatutVehicule.HORS_SERVICE ? Gravite.URGENT
+                    : statut == StatutVehicule.EN_MAINTENANCE ? Gravite.ATTENTION : Gravite.INFO;
+            String code = statut == StatutVehicule.HORS_SERVICE ? "VEHICULE_HORS_SERVICE"
+                    : statut == StatutVehicule.EN_MAINTENANCE ? "VEHICULE_EN_MAINTENANCE"
+                    : "VEHICULE_STATUT_CHANGE";
+            evenements.publishEvent(new ActiviteEvenement(
+                    code, gravite,
+                    "Le véhicule " + dto.immatriculation() + " passe de " + avant
+                            + " à " + statut,
+                    "VEHICULE", id));
+        }
+        return dto;
     }
 
     public void supprimer(Long id) {
-        finder.charger(id);   // vérifie l'existence → 404 si absent
+        String immatriculation = finder.charger(id).getImmatriculation();   // 404 si absent
         try {
             repository.deleteById(id);
+            evenements.publishEvent(new ActiviteEvenement(
+                    "VEHICULE_SUPPRIME", Gravite.ATTENTION,
+                    "Le véhicule " + immatriculation + " a été supprimé du parc",
+                    "VEHICULE", null));
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException(
                     "Impossible de supprimer le véhicule : il est référencé par d'autres entités");
