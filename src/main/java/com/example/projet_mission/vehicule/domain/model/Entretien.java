@@ -1,5 +1,6 @@
 package com.example.projet_mission.vehicule.domain.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -19,6 +20,8 @@ public class Entretien {
     private long kilometrage;
     private String garage;
     private String facture;
+    private BigDecimal montant;
+    private String numeroFacture;
 
     // -------------------------------------------------------------------------
     // Constructeurs
@@ -34,6 +37,14 @@ public class Entretien {
     public Entretien(Long id, Long vehiculeId, TypeEntretien type,
                      String description, LocalDate dateEntretien,
                      long kilometrage, String garage, String facture) {
+        this(id, vehiculeId, type, description, dateEntretien, kilometrage,
+                garage, facture, null, null);
+    }
+
+    public Entretien(Long id, Long vehiculeId, TypeEntretien type,
+                     String description, LocalDate dateEntretien,
+                     long kilometrage, String garage, String facture,
+                     BigDecimal montant, String numeroFacture) {
         this.id = id;
         this.vehiculeId = Objects.requireNonNull(vehiculeId,
                 "L'identifiant du véhicule est obligatoire");
@@ -45,6 +56,8 @@ public class Entretien {
         this.kilometrage = validerKilometrage(kilometrage);
         this.garage = validerChaineOptionnelle(garage);
         this.facture = validerChaineOptionnelle(facture);
+        this.montant = validerMontant(montant);
+        this.numeroFacture = validerChaineOptionnelle(numeroFacture);
     }
 
     // -------------------------------------------------------------------------
@@ -57,6 +70,11 @@ public class Entretien {
 
     public boolean estCuratif() {
         return type == TypeEntretien.CURATIF;
+    }
+
+    /** Date de la prochaine échéance si le type d'entretien est périodique. */
+    public LocalDate prochaineEcheance() {
+        return type.aPeriodicite() ? dateEntretien.plusMonths(type.getPeriodiciteMois()) : null;
     }
 
     // -------------------------------------------------------------------------
@@ -72,6 +90,13 @@ public class Entretien {
     private static String validerChaineOptionnelle(String valeur) {
         if (valeur == null || valeur.isBlank()) return null;
         return valeur.trim();
+    }
+
+    private static BigDecimal validerMontant(BigDecimal montant) {
+        if (montant == null) return null;
+        if (montant.signum() < 0)
+            throw new IllegalArgumentException("Le montant ne peut pas être négatif");
+        return montant;
     }
 
     private static long validerKilometrage(long kilometrage) {

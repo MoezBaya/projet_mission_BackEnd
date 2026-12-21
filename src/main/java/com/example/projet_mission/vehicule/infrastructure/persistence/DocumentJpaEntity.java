@@ -36,6 +36,9 @@ public class DocumentJpaEntity {
     @Column(length = 500)
     private String fichier;
 
+    @Column(length = 100)
+    private String organisme;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicule_id", nullable = false)
     private VehiculeJpaEntity vehicule;

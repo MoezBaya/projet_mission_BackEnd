@@ -78,7 +78,7 @@ public class VehiculeController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('DIRECTEUR_LOGISTIQUE')")
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE')")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
         vehiculeService.supprimer(id);
         return ResponseEntity.noContent().build();
@@ -87,7 +87,7 @@ public class VehiculeController {
     // Documents
 
     @PostMapping("/{id}/documents")
-    @PreAuthorize("hasAnyRole('DIRECTEUR_LOGISTIQUE', 'CHEF_DE_PARC')")
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE', 'CHEF_DE_PARC')")
     public VehiculeDetailResponse ajouterDocument(
             @PathVariable Long id,
             @Valid @RequestBody DocumentCommand cmd) {
@@ -95,7 +95,7 @@ public class VehiculeController {
     }
 
     @DeleteMapping("/{id}/documents/{docId}")
-    @PreAuthorize("hasRole('DIRECTEUR_LOGISTIQUE')")
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE')")
     public VehiculeDetailResponse supprimerDocument(
             @PathVariable Long id,
             @PathVariable Long docId) {
@@ -105,7 +105,7 @@ public class VehiculeController {
     // Entretiens
 
     @PostMapping("/{id}/entretiens")
-    @PreAuthorize("hasAnyRole('DIRECTEUR_LOGISTIQUE', 'CHEF_DE_PARC')")
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE', 'CHEF_DE_PARC')")
     public VehiculeDetailResponse ajouterEntretien(
             @PathVariable Long id,
             @Valid @RequestBody EntretienCommand cmd) {
@@ -113,7 +113,7 @@ public class VehiculeController {
     }
 
     @DeleteMapping("/{id}/entretiens/{entretienId}")
-    @PreAuthorize("hasRole('DIRECTEUR_LOGISTIQUE')")
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE')")
     public VehiculeDetailResponse supprimerEntretien(
             @PathVariable Long id,
             @PathVariable Long entretienId) {
@@ -123,7 +123,7 @@ public class VehiculeController {
     // Accidents
 
     @PostMapping("/{id}/accidents")
-    @PreAuthorize("hasAnyRole('DIRECTEUR_LOGISTIQUE', 'CHEF_DE_PARC')")
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE', 'CHEF_DE_PARC')")
     public VehiculeDetailResponse ajouterAccident(
             @PathVariable Long id,
             @Valid @RequestBody AccidentCommand cmd) {
@@ -131,7 +131,7 @@ public class VehiculeController {
     }
 
     @DeleteMapping("/{id}/accidents/{accidentId}")
-    @PreAuthorize("hasRole('DIRECTEUR_LOGISTIQUE')")
+    @PreAuthorize("hasAnyRole('DIRECTEUR', 'DIRECTEUR_LOGISTIQUE')")
     public VehiculeDetailResponse supprimerAccident(
             @PathVariable Long id,
             @PathVariable Long accidentId) {

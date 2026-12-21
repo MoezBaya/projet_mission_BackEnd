@@ -3,6 +3,7 @@ package com.example.projet_mission.notification.infrastructure.persistence;
 import java.time.LocalDateTime;
 
 import com.example.projet_mission.notification.domain.model.TypeNotification;
+import com.example.projet_mission.shared.domain.event.Gravite;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -30,6 +31,10 @@ public class NotificationJpaEntity {
     @Column(nullable = false, length = 500)
     private String message;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "severite", nullable = false, length = 10)
+    private Gravite gravite = Gravite.INFO;
+
     @Column(nullable = false)
     private boolean lue;
 
@@ -38,4 +43,13 @@ public class NotificationJpaEntity {
 
     @Column(name = "date_lecture")
     private LocalDateTime dateLecture;
+
+    @Column(name = "reference_type", length = 50)
+    private String referenceType;
+
+    @Column(name = "reference_id")
+    private Long referenceId;
+
+    @Column(name = "cle_dedup", length = 150)
+    private String cleDedup;
 }

@@ -1,5 +1,6 @@
 package com.example.projet_mission.chauffeur.application;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,8 @@ import com.example.projet_mission.identity.domain.model.Utilisateur;
 import com.example.projet_mission.identity.domain.port.UtilisateurRepository;
 import com.example.projet_mission.shared.domain.exception.BusinessException;
 import com.example.projet_mission.shared.domain.exception.ConflictException;
+import com.example.projet_mission.shared.domain.event.ActiviteEvenement;
+import com.example.projet_mission.shared.domain.event.Gravite;
 import com.example.projet_mission.shared.domain.exception.NotFoundException;
 
 @Service
@@ -21,11 +24,14 @@ public class ChauffeurService {
 
     private final ChauffeurRepository repository;
     private final UtilisateurRepository utilisateurRepository;
+    private final ApplicationEventPublisher evenements;
 
     public ChauffeurService(ChauffeurRepository repository,
-                            UtilisateurRepository utilisateurRepository) {
+                            UtilisateurRepository utilisateurRepository,
+                            ApplicationEventPublisher evenements) {
         this.repository = repository;
         this.utilisateurRepository = utilisateurRepository;
+        this.evenements = evenements;
     }
 
     // -------------------------------------------------------------------------
@@ -42,7 +48,13 @@ public class ChauffeurService {
                 cmd.categoriePermis(),
                 cmd.dateExpirationPermis());
 
-        return toDto(repository.save(chauffeur));
+        Chauffeur enregistre = repository.save(chauffeur);
+        evenements.publishEvent(new ActiviteEvenement(
+                "CHAUFFEUR_CREE", Gravite.INFO,
+                "Nouveau chauffeur enregistré (permis N° " + enregistre.getNumeroPermis()
+                        + ", expire le " + enregistre.getDateExpirationPermis() + ")",
+                "CHAUFFEUR", enregistre.getId()));
+        return toDto(enregistre);
     }
 
     public ChauffeurDto modifier(Long id, ChauffeurCommand cmd) {
@@ -54,7 +66,13 @@ public class ChauffeurService {
                 cmd.categoriePermis(),
                 cmd.dateExpirationPermis());
 
-        return toDto(repository.save(chauffeur));
+        Chauffeur enregistre = repository.save(chauffeur);
+        evenements.publishEvent(new ActiviteEvenement(
+                "CHAUFFEUR_MODIFIE", Gravite.INFO,
+                "Le permis N° " + enregistre.getNumeroPermis() + " a été mis à jour (expire le "
+                        + enregistre.getDateExpirationPermis() + ")",
+                "CHAUFFEUR", enregistre.getId()));
+        return toDto(enregistre);
     }
 
     public ChauffeurDto marquerDisponible(Long id) {

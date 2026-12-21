@@ -58,4 +58,20 @@ public class VehiculeJpaEntity {
             fetch = FetchType.LAZY
     )
     private List<DocumentJpaEntity> documents = new ArrayList<>();
+
+    @OneToMany(
+            mappedBy = "vehicule",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
+    )
+    private List<EntretienJpaEntity> entretiens = new ArrayList<>();
+
+    @OneToMany(
+            mappedBy = "vehicule",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
+    )
+    private List<AccidentJpaEntity> accidents = new ArrayList<>();
 }
